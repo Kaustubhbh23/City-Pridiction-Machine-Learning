@@ -1,0 +1,36 @@
+#include <DHT.h>
+
+// === Pin Definitions ===
+#define DHTPIN 12
+#define DHTTYPE DHT11
+#define TDS_PIN A1
+#define GAS_PIN A0
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(9600);
+  dht.begin();
+  delay(1000); // Let sensor stabilize
+}
+
+void loop() {
+  // Always send 4 values, even if some are invalid
+  float temperature = dht.readTemperature();
+  float humidity = dht.readHumidity();
+  
+  // If DHT fails, use -1 as error indicator
+  if (isnan(temperature)) temperature = -1;
+  if (isnan(humidity)) humidity = -1;
+
+  int tdsValue = analogRead(TDS_PIN);
+  int gasValue = analogRead(GAS_PIN);
+
+  // Send data with consistent format
+  Serial.print(temperature); Serial.print(",");
+  Serial.print(humidity); Serial.print(",");
+  Serial.print(tdsValue); Serial.print(",");
+  Serial.println(gasValue);
+
+  delay(2000);
+}
